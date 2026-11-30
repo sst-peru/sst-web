@@ -9,7 +9,7 @@ export async function ingresar(page: Page, usuario: string) {
   await page.getByLabel("Usuario").fill(usuario);
   await page.getByLabel("Contraseña").fill(CLAVE_DEMO);
   await page.getByRole("button", { name: "Ingresar" }).click();
-  const autorizo = page.getByRole("button", { name: "Autorizo" });
+  const autorizo = page.getByRole("button", { name: "Autorizo", exact: true });
   const contenido = page.locator("#contenido");
   await expect(autorizo.or(contenido).first()).toBeVisible();
   if (await autorizo.isVisible()) {
