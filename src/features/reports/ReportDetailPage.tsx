@@ -104,6 +104,12 @@ export default function ReportDetailPage() {
             <dd>{ESTADOS[reporte.status] ?? reporte.status}</dd>
             <dt>Responsable</dt>
             <dd>{reporte.assigned_to_name ?? "Sin asignar"}</dd>
+            {reporte.contractor_name && (
+              <>
+                <dt>Contratista</dt>
+                <dd>{reporte.contractor_name}</dd>
+              </>
+            )}
             {reporte.source_inspection_label && (
               <>
                 <dt>Origen</dt>
@@ -147,6 +153,13 @@ export default function ReportDetailPage() {
           {reporte.closure_note && (
             <p>
               <strong>Acción correctiva:</strong> {reporte.closure_note}
+            </p>
+          )}
+          {reporte.photo_purged_at && (
+            <p className="muted small">
+              La fotografía se eliminó el{" "}
+              {new Date(reporte.photo_purged_at).toLocaleDateString("es-PE")} al vencer su plazo de
+              conservación. El registro del hallazgo se conserva.
             </p>
           )}
           {reporte.photo && (

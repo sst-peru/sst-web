@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { areas, company, users } from "../../api/endpoints";
+import { contractors } from "../../api/sprint4";
 import { ErrorBox, Field, Modal, Select } from "../../components/Form";
 
 const ROLES = [
@@ -24,6 +25,7 @@ export default function UsersPage() {
     password: "",
     role: "OPERARIO",
     area: "",
+    contractor: "",
   });
   const [nuevaArea, setNuevaArea] = useState({ name: "", description: "" });
   const [datosEmpresa, setDatosEmpresa] = useState({ name: "", address: "", worker_count: "" });
@@ -31,20 +33,25 @@ export default function UsersPage() {
   const lista = useQuery({ queryKey: ["users"], queryFn: () => users.list() });
   const listaAreas = useQuery({ queryKey: ["areas"], queryFn: areas.list });
   const empresa = useQuery({ queryKey: ["company"], queryFn: company.get });
+  const listaContratistas = useQuery({ queryKey: ["contractors"], queryFn: contractors.list });
 
   // El numero de trabajadores que declaro la empresa es el cupo de cuentas de su RUC.
   const sinPlazas = empresa.data?.worker_slots_available === 0;
 
   const crear = useMutation({
     mutationFn: () =>
-      users.create({ ...nuevo, area: nuevo.area ? Number(nuevo.area) : null }),
+      users.create({
+        ...nuevo,
+        area: nuevo.area ? Number(nuevo.area) : null,
+        contractor: nuevo.contractor ? Number(nuevo.contractor) : null,
+      }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["users"] });
       queryClient.invalidateQueries({ queryKey: ["company"] });
       setModal(null);
       setNuevo({
         username: "", first_name: "", last_name: "", dni: "", email: "",
-        password: "", role: "OPERARIO", area: "",
+        password: "", role: "OPERARIO", area: "", contractor: "",
       });
     },
   });
@@ -232,6 +239,14 @@ export default function UsersPage() {
                   value={nuevo.area}
                   onChange={set("area")}
                   options={(listaAreas.data ?? []).map((a) => ({ value: a.id, label: a.name }))}
+                />
+              </Field>
+              <Field label="Contratista" hint="Solo si es trabajador de una empresa contratista.">
+                <Select
+                  value={nuevo.contractor}
+                  onChange={set("contractor")}
+                  placeholder="Personal propio"
+                  options={(listaContratistas.data ?? []).map((c) => ({ value: c.id, label: c.name }))}
                 />
               </Field>
             </div>

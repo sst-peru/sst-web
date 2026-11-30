@@ -24,6 +24,12 @@ import UsersPage from "./features/users/UsersPage";
 import DocumentsPage from "./features/documents/DocumentsPage";
 import RiskMapPage from "./features/riskmap/RiskMapPage";
 import TrainingPage from "./features/training/TrainingPage";
+import AgentsPage from "./features/agents/AgentsPage";
+import AuditPage from "./features/audit/AuditPage";
+import CompanyPage from "./features/company/CompanyPage";
+import ContractorsPage from "./features/contractors/ContractorsPage";
+import PermitsPage from "./features/contractors/PermitsPage";
+import NotificationsPage from "./features/notifications/NotificationsPage";
 import type { ReactNode } from "react";
 
 /** Solo managers. Un operario que llegue por URL va a sus reportes, no a un 403. */
@@ -69,6 +75,33 @@ export default function App() {
         <Route path="/mapa-riesgos" element={<RiskMapPage />} />
         <Route path="/documentos" element={<DocumentsPage />} />
         <Route path="/privacidad" element={<PrivacyPage />} />
+        <Route path="/notificaciones" element={<NotificationsPage />} />
+        <Route path="/monitoreo-agentes" element={<AgentsPage />} />
+        <Route path="/permisos" element={<PermitsPage />} />
+        <Route
+          path="/contratistas"
+          element={
+            <ManagerRoute>
+              <ContractorsPage />
+            </ManagerRoute>
+          }
+        />
+        <Route
+          path="/empresa"
+          element={
+            <ManagerRoute>
+              <CompanyPage />
+            </ManagerRoute>
+          }
+        />
+        <Route
+          path="/auditoria"
+          element={
+            <ManagerRoute>
+              <AuditPage />
+            </ManagerRoute>
+          }
+        />
         <Route
           path="/experimento"
           element={

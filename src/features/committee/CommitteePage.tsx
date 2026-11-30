@@ -5,6 +5,7 @@ import { committee, exportar, users } from "../../api/endpoints";
 import { ErrorBox, Field, Modal, Select } from "../../components/Form";
 import type { Meeting } from "../../api/types";
 import { useAuth } from "../auth/AuthContext";
+import ElectionsSection from "./ElectionsSection";
 
 const CARGOS = [
   { value: "PRESIDENTE", label: "Presidente" },
@@ -265,6 +266,8 @@ export default function CommitteePage() {
         </table>
       </section>
 
+      <ElectionsSection canManage={canManage} />
+
       <section className="card">
         <h2>Actas de reunión</h2>
         {actas.data?.map((a) => (
@@ -297,6 +300,7 @@ export default function CommitteePage() {
                   {canManage ? (
                     <select
                       value={ac.status}
+                      aria-label={`Estado del acuerdo: ${ac.description}`}
                       onChange={(e) => cambiarEstado.mutate({ id: ac.id, status: e.target.value })}
                     >
                       {ESTADOS_ACUERDO.map((o) => (

@@ -10,3 +10,6 @@ dist-ssr/
 
 # Cache de tsc, lo genera el typecheck
 *.tsbuildinfo
+test-results/
+playwright-report/
+e2e/.auth/

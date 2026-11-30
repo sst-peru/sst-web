@@ -6,10 +6,13 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import { instalarReporteDeErrores } from "./api/errores";
 import ErrorBoundary from "./components/ErrorBoundary";
+import { aplicarContraste, contrasteGuardado } from "./components/contraste";
 import { AuthProvider } from "./features/auth/AuthContext";
+import { I18nProvider } from "./i18n";
 import "./styles/global.css";
 
 instalarReporteDeErrores();
+aplicarContraste(contrasteGuardado());
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
@@ -20,9 +23,11 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
-          <AuthProvider>
-            <App />
-          </AuthProvider>
+          <I18nProvider>
+            <AuthProvider>
+              <App />
+            </AuthProvider>
+          </I18nProvider>
         </BrowserRouter>
       </QueryClientProvider>
     </ErrorBoundary>
