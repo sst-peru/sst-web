@@ -70,10 +70,31 @@ export function extraerMensaje(error: unknown): string {
   return Object.entries(data as Record<string, unknown>)
     .map(([campo, mensajes]) => {
       const texto = Array.isArray(mensajes) ? mensajes.join(" ") : String(mensajes);
-      return campo === "detail" ? texto : `${campo}: ${texto}`;
+      if (campo === "detail" || campo === "non_field_errors") return texto;
+      return `${CAMPOS[campo] ?? campo.replace(/_/g, " ")}: ${texto}`;
     })
     .join(" · ");
 }
+
+/**
+ * Nombre legible de los campos que devuelve el API (US68): el usuario debe saber qué corregir
+ * sin conocer el nombre interno del campo.
+ */
+const CAMPOS: Record<string, string> = {
+  username: "Usuario", password: "Contraseña", password_confirm: "Confirmación de contraseña",
+  first_name: "Nombres", last_name: "Apellidos", email: "Correo", dni: "DNI", phone: "Teléfono",
+  role: "Rol", area: "Área", ruc: "RUC", name: "Nombre", address: "Dirección",
+  worker_count: "Número de trabajadores", description: "Descripción", severity: "Severidad",
+  kind: "Tipo", category: "Categoría", photo: "Foto", closure_note: "Acción correctiva",
+  assigned_to: "Responsable", due_date: "Plazo", date: "Fecha", agent: "Agente",
+  measured_value: "Valor medido", permissible_limit: "Límite permisible", unit: "Unidad",
+  contract_start: "Inicio del contrato", contract_end: "Fin del contrato",
+  contractor: "Contratista", valid_from: "Vigente desde", valid_until: "Vigente hasta",
+  checklist: "Condiciones", plan: "Plan", held_on: "Fecha de la elección",
+  period_end: "Fin del mandato", expires_on: "Vencimiento", workers: "Trabajadores",
+  daily_summary_hour: "Hora del resumen diario",
+  evidence_retention_days: "Conservación de fotos",
+};
 
 export function Modal({
   title,

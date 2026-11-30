@@ -183,7 +183,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.01e
   margin-top: auto;
   padding: 14px 32px;
   border-top: 1px solid var(--border);
-  color: var(--gray-300);
+  /* gray-500: contraste 5,5:1 sobre el fondo, sobre el mínimo AA (US127). */
+  color: var(--gray-500);
   font-size: 11.5px;
   display: flex;
   justify-content: space-between;
@@ -1086,3 +1087,142 @@ tbody tr:hover .ver-detalle { text-decoration: underline; }
 .mapa-marca.pendiente { background: var(--navy-700); }
 .mapa-leyenda { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
 @media (max-width: 860px) { .mapa-riesgos { grid-template-columns: 1fr; } }
+
+/* --------------------------------------------------------------------------
+   Sprint 4: accesibilidad (US127), alto contraste (US128) y pantallas nuevas
+   -------------------------------------------------------------------------- */
+
+/* Texto solo para lectores de pantalla. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Enlace "Saltar al contenido": visible solo al recibir el foco con el teclado. */
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -48px;
+  z-index: 100;
+  background: var(--navy-900);
+  color: var(--white);
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  font-weight: 600;
+}
+.skip-link:focus { top: 8px; text-decoration: none; }
+
+/* Foco visible y consistente en todos los controles al navegar con teclado. */
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #f2a516;
+  outline-offset: 2px;
+}
+.page:focus { outline: none; }
+
+.topbar-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.topbar-bell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  font-size: 18px;
+  padding: 2px 6px;
+  text-decoration: none;
+}
+.topbar-bell:hover { text-decoration: none; }
+.compacto { padding: 5px 10px; font-size: 12px; width: auto; }
+select.compacto { min-width: 0; }
+
+.nav-badge {
+  display: inline-block;
+  min-width: 18px;
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: 9px;
+  background: var(--danger-700);
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+.topbar-bell .nav-badge { margin-left: -4px; position: relative; top: -8px; }
+
+label.check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+label.check input { width: auto; }
+
+.lista-avisos { list-style: none; padding: 0; margin: 0; }
+.lista-avisos li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.lista-avisos li:last-child { border-bottom: 0; }
+.lista-avisos p { margin: 4px 0; }
+.aviso-nuevo { border-left: 3px solid var(--navy-700); padding-left: 10px !important; }
+.aviso-leido { opacity: 0.75; }
+
+.card-observada { border-left: 3px solid var(--danger-700); }
+.plan-actual { border: 2px solid var(--navy-700); }
+.aviso-texto { color: var(--warn-700); }
+.eleccion { padding: 10px 0 14px; border-bottom: 1px solid var(--border); }
+.eleccion:last-child { border-bottom: 0; }
+.detalle-auditoria {
+  margin: 0;
+  padding: 10px;
+  max-height: 260px;
+  overflow: auto;
+  background: var(--gray-050);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
+/* Alto contraste: negro sobre blanco, bordes marcados y colores de estado más intensos que
+   conservan su significado (verde: bien, ámbar: atención, rojo: crítico). */
+html.alto-contraste {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --border: #000000;
+  --text: #000000;
+  --muted: #1a1a1a;
+  --primary: #001a3d;
+  --navy-700: #001a3d;
+  --navy-600: #002b5c;
+  --gray-500: #1a1a1a;
+  --gray-200: #000000;
+  --ok-700: #004d1a;
+  --warn-700: #5c3d00;
+  --danger-700: #8a0000;
+}
+html.alto-contraste body { background: #ffffff; color: #000000; }
+html.alto-contraste .sidebar { background: #000000; color: #ffffff; }
+html.alto-contraste .sidebar nav a { color: #ffffff; text-decoration: underline; }
+html.alto-contraste .sidebar nav a.active { background: #ffffff; color: #000000; }
+html.alto-contraste .card,
+html.alto-contraste table,
+html.alto-contraste th,
+html.alto-contraste td,
+html.alto-contraste input,
+html.alto-contraste select,
+html.alto-contraste textarea { border-color: #000000; }
+html.alto-contraste .pill { border-width: 2px; font-weight: 700; }
+html.alto-contraste .pill-low { background: #d9f2e1; color: #004d1a; border-color: #004d1a; }
+html.alto-contraste .pill-mid,
+html.alto-contraste .pill-high { background: #fff0c2; color: #5c3d00; border-color: #5c3d00; }
+html.alto-contraste .pill-critical { background: #ffd6d6; color: #8a0000; border-color: #8a0000; }
+html.alto-contraste .muted { color: #1a1a1a; }
+html.alto-contraste a { text-decoration: underline; }

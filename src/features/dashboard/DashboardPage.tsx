@@ -1,6 +1,30 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 
 import { committee, exportar, metrics } from "../../api/endpoints";
+import { indicators, type Variation } from "../../api/sprint4";
+import { ErrorBox } from "../../components/Form";
+
+const INDICADORES: { clave: string; etiqueta: string; sufijo?: string; formato?: (v: number | null) => string }[] = [
+  { clave: "reports", etiqueta: "Reportes registrados" },
+  { clave: "critical_reports", etiqueta: "Reportes críticos" },
+  { clave: "closure_rate_pct", etiqueta: "Tasa de cierre", sufijo: " %" },
+  { clave: "mttr_hours", etiqueta: "MTTR", formato: (v) => formatHours(v) },
+  { clave: "inspection_compliance_pct", etiqueta: "Cumplimiento de inspecciones", sufijo: " %" },
+  { clave: "accidents", etiqueta: "Accidentes e incidentes" },
+];
+
+function Tendencia({ v }: { v: Variation }) {
+  if (v.trend === "sin_datos" || v.delta === null) return <span className="muted">Sin datos previos</span>;
+  const clase = { mejora: "pill-low", empeora: "pill-critical", igual: "" }[v.trend];
+  const texto = { mejora: "mejora", empeora: "empeora", igual: "sin cambio" }[v.trend];
+  return (
+    <span className={`pill ${clase}`}>
+      {v.delta > 0 ? "+" : ""}
+      {v.delta} · {texto}
+    </span>
+  );
+}
 
 function formatHours(hours: number | null | undefined) {
   if (hours === null || hours === undefined) return "—";
@@ -9,6 +33,14 @@ function formatHours(hours: number | null | undefined) {
 }
 
 export default function DashboardPage() {
+  const [comparar, setComparar] = useState(false);
+  const [dias, setDias] = useState(30);
+  const comparacion = useQuery({
+    queryKey: ["compare", dias],
+    queryFn: () => indicators.compare(dias),
+    enabled: comparar,
+  });
+  const pdf = useMutation({ mutationFn: () => indicators.dashboardPdf(dias) });
   const mttr = useQuery({ queryKey: ["mttr"], queryFn: () => metrics.mttr(90) });
   const compliance = useQuery({
     queryKey: ["compliance"],
@@ -33,8 +65,12 @@ export default function DashboardPage() {
           <button type="button" className="secondary" onClick={() => exportar("inspections")}>
             Exportar inspecciones
           </button>
+          <button type="button" onClick={() => pdf.mutate()} disabled={pdf.isPending}>
+            {pdf.isPending ? "Generando…" : "Exportar tablero a PDF"}
+          </button>
         </div>
       </header>
+      <ErrorBox error={pdf.error} />
 
       <section className="kpi-grid">
         <article className="card kpi">
@@ -71,6 +107,14 @@ export default function DashboardPage() {
         </article>
 
         <article className="card kpi">
+          <span className="kpi-label">Monitoreos de agentes vencidos</span>
+          <strong className="kpi-value alert">
+            {compliance.data?.overdue_monitoring ?? "—"}
+          </strong>
+          <span className="muted small">Mediciones programadas que no se hicieron</span>
+        </article>
+
+        <article className="card kpi">
           <span className="kpi-label">Acuerdos del comité</span>
           <strong className="kpi-value">
             {comite.data?.agreements_compliance_pct != null
@@ -91,6 +135,60 @@ export default function DashboardPage() {
             {comite.data?.meetings_with_quorum ?? 0} con quórum válido
           </span>
         </article>
+      </section>
+
+      <section className="card">
+        <div className="card-head">
+          <h2>Comparar con el periodo anterior</h2>
+          <div className="actions">
+            <label className="check">
+              <input type="checkbox" checked={comparar} onChange={(e) => setComparar(e.target.checked)} />{" "}
+              Comparar
+            </label>
+            <label className="sr-only" htmlFor="dias-comparacion">Duración del periodo</label>
+            <select id="dias-comparacion" className="compacto" value={dias}
+              onChange={(e) => setDias(Number(e.target.value))}>
+              <option value={7}>7 días</option>
+              <option value={30}>30 días</option>
+              <option value={90}>90 días</option>
+            </select>
+          </div>
+        </div>
+        {comparar && comparacion.data && (
+          <div className="table-scroll">
+            <table>
+              <caption className="muted small">
+                {comparacion.data.current.from} al {comparacion.data.current.to} frente a{" "}
+                {comparacion.data.previous.from} al {comparacion.data.previous.to}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Indicador</th>
+                  <th scope="col">Periodo actual</th>
+                  <th scope="col">Periodo anterior</th>
+                  <th scope="col">Variación</th>
+                </tr>
+              </thead>
+              <tbody>
+                {INDICADORES.map(({ clave, etiqueta, sufijo, formato }) => {
+                  const actual = comparacion.data.current[clave as keyof typeof comparacion.data.current] as number | null;
+                  const previo = comparacion.data.previous[clave as keyof typeof comparacion.data.previous] as number | null;
+                  const mostrar = (v: number | null) =>
+                    formato ? formato(v) : v === null || v === undefined ? "—" : `${v}${sufijo ?? ""}`;
+                  return (
+                    <tr key={clave}>
+                      <th scope="row">{etiqueta}</th>
+                      <td>{mostrar(actual)}</td>
+                      <td>{mostrar(previo)}</td>
+                      <td><Tendencia v={comparacion.data.variation[clave]} /></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {!comparar && <p className="muted small">Activa la comparación para ver si los indicadores mejoraron.</p>}
       </section>
 
       <section className="card">

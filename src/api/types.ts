@@ -22,6 +22,9 @@ export interface User {
   /** Si es false, la web muestra la politica antes de dejar reportar. */
   has_accepted_privacy_policy: boolean;
   company_is_demo?: boolean;
+  /** Contratista del trabajador (US98), si pertenece a una. */
+  contractor?: number | null;
+  contractor_name?: string | null;
 }
 
 export interface Company {
@@ -97,6 +100,10 @@ export interface Report {
   form_variant: string;
   synced_offline: boolean;
   actions: ReportAction[];
+  /** Contratista del autor (US98); null si es personal propio o el reporte es anónimo. */
+  contractor_name?: string | null;
+  /** Fecha en que la foto se eliminó por la política de retención (US115). */
+  photo_purged_at?: string | null;
 }
 
 export type AccidentKind = "ACCIDENTE" | "INCIDENTE_PELIGROSO";
@@ -242,6 +249,8 @@ export interface ComplianceMetrics {
   overdue: number;
   compliance_rate_pct: number | null;
   by_area: { area: string | null; scheduled: number; performed: number }[];
+  /** Monitoreos de agentes vencidos (US95): se muestran junto a las inspecciones. */
+  overdue_monitoring?: number;
 }
 
 export interface ExperimentResults {

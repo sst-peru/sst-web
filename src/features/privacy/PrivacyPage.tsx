@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { privacy } from "../../api/endpoints";
+import { security } from "../../api/sprint4";
 import { ErrorBox } from "../../components/Form";
 import { useAuth } from "../auth/AuthContext";
 import { POLITICA_SECCIONES, POLITICA_VERSION } from "./politica";
@@ -13,7 +14,11 @@ const fecha = (iso: string | null) =>
 /** Centro de privacidad: ubicación, consentimiento y su historial. */
 export default function PrivacyPage() {
   const queryClient = useQueryClient();
-  const { refreshUser } = useAuth();
+  const { refreshUser, logout } = useAuth();
+  const cerrarTodas = useMutation({
+    mutationFn: security.logoutAll,
+    onSuccess: logout,
+  });
 
   const estado = useQuery({ queryKey: ["privacy"], queryFn: privacy.state });
 
@@ -119,6 +124,28 @@ export default function PrivacyPage() {
             )}
           </tbody>
         </table>
+      </section>
+
+      <section className="card">
+        <h2>Sesiones abiertas</h2>
+        <p className="small">
+          Si perdiste un celular o iniciaste sesión en una computadora ajena, cierra la sesión en
+          todos los dispositivos: el acceso deja de funcionar en el acto y tendrás que volver a
+          ingresar con tu contraseña.
+        </p>
+        <button
+          type="button"
+          className="secondary danger"
+          disabled={cerrarTodas.isPending}
+          onClick={() => {
+            if (window.confirm("¿Cerrar la sesión en todos tus dispositivos, incluido este?")) {
+              cerrarTodas.mutate();
+            }
+          }}
+        >
+          Cerrar sesión en todos los dispositivos
+        </button>
+        <ErrorBox error={cerrarTodas.error} />
       </section>
 
       <section className="card">

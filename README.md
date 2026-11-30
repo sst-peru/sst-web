@@ -77,3 +77,22 @@ real conviene mover el refresh token a una cookie `httpOnly` para reducir el rie
 ## Cómo contribuir
 
 Ramas, Conventional Commits y merges: ver [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Pruebas de extremo a extremo y accesibilidad
+
+Con el API corriendo con `seed_demo` (por defecto en el puerto 8000):
+
+```bash
+npx playwright install chromium   # la primera vez
+npm run test:e2e                  # E2E_API_URL=http://127.0.0.1:8001 si el API está en otro puerto
+```
+
+Recorren el inicio de sesión, el reporte, la asignación y el cierre de un hallazgo (TS26), y revisan
+con axe el contraste y los nombres accesibles de las pantallas principales (TS32). El workflow
+`e2e.yml` las ejecuta en cada Pull Request y bloquea la integración si fallan.
+
+## Idiomas
+
+Los textos de la interfaz están en `src/i18n/<idioma>.json` (TS33). Para agregar un idioma, por
+ejemplo quechua, basta crear `src/i18n/qu.json` con las mismas claves que `es.json`: aparece solo
+en el selector de idioma de la barra superior.
