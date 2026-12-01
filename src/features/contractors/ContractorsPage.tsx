@@ -95,7 +95,7 @@ export default function ContractorsPage() {
             )}
           </div>
           {c.is_observed && (
-            <ul className="error small" role="alert">
+            <ul className="alerta-bloque" role="alert">
               {c.observations.map((o) => (
                 <li key={o}>{o}: no debe ingresar a las instalaciones hasta regularizarlo.</li>
               ))}

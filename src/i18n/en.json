@@ -36,5 +36,9 @@
   "login.titulo": "Sign in",
   "login.usuario": "Username",
   "login.clave": "Password",
-  "login.entrar": "Sign in"
+  "login.entrar": "Sign in",
+  "menu.grupo.dia": "Daily work",
+  "menu.grupo.registros": "Mandatory records",
+  "menu.grupo.operacion": "Safe work and committee",
+  "menu.grupo.administracion": "Administration"
 }

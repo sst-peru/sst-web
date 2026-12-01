@@ -5,6 +5,36 @@ import { security } from "../../api/sprint4";
 import { Field, Select } from "../../components/Form";
 
 const FECHA = new Intl.DateTimeFormat("es-PE", { dateStyle: "short", timeStyle: "medium" });
+
+/** Nombre legible de cada tipo de registro auditado. */
+const RECURSOS: Record<string, string> = {
+  "reports.report": "Reporte", "reports.reportaction": "Bitácora de reporte",
+  "reports.category": "Categoría", "accounts.user": "Usuario", "accounts.area": "Área",
+  "accounts.company": "Empresa", "accounts.privacyconsent": "Consentimiento de privacidad",
+  "accidents.accident": "Accidente", "accidents.investigation": "Investigación",
+  "accidents.correctivemeasure": "Medida correctiva",
+  "accidents.occupationaldisease": "Enfermedad ocupacional",
+  "iperc.ipercmatrix": "Matriz IPERC", "iperc.ipercentry": "Peligro IPERC",
+  "epp.eppitem": "EPP", "epp.eppdelivery": "Entrega de EPP",
+  "inspections.inspectionschedule": "Programa de inspección", "inspections.inspection": "Inspección",
+  "committee.committee": "Comité", "committee.committeemember": "Miembro del comité",
+  "committee.meeting": "Acta", "committee.agreement": "Acuerdo",
+  "committee.committeeelection": "Elección", "committee.electioncandidate": "Candidato",
+  "training.trainingsession": "Capacitación", "training.trainingattendance": "Asistencia",
+  "training.induction": "Inducción", "training.drill": "Simulacro",
+  "riskmap.riskmap": "Mapa de riesgos", "riskmap.riskmarker": "Riesgo en el mapa",
+  "riskmap.safetysign": "Señalización", "documents.document": "Documento",
+  "documents.documentversion": "Versión de documento", "documents.documentreceipt": "Entrega de documento",
+  "documents.annualplan": "Plan anual", "documents.planactivity": "Actividad del plan",
+  "agents.monitoringprogram": "Programa de monitoreo", "agents.measurement": "Medición de agente",
+  "contractors.contractor": "Contratista", "contractors.contractordocument": "Documento de contratista",
+  "contractors.workpermit": "Permiso de trabajo", "experiments.assignment": "Asignación del experimento",
+  "experiments.experiment": "Experimento", "notifications.notificationpreference": "Preferencia de aviso",
+  "exports.ReportsExportView": "Exportación de reportes", "exports.IpercExportView": "Exportación IPERC",
+  "exports.EppExportView": "Exportación de EPP", "exports.InspectionsExportView": "Exportación de inspecciones",
+  "exports.CommitteeExportView": "Exportación de actas", "exports.DashboardPdfView": "Tablero en PDF",
+  "exports.FullExportView": "Exportación completa",
+};
 const ACCIONES = [
   { value: "CREAR", label: "Creó" },
   { value: "MODIFICAR", label: "Modificó" },
@@ -89,7 +119,7 @@ export default function AuditPage() {
                     <td>{e.user_label}</td>
                     <td>{e.action_display}</td>
                     <td>
-                      <span className="muted small">{e.resource}</span>
+                      <span className="muted small">{RECURSOS[e.resource] ?? e.resource}</span>
                       <div>{e.object_repr}</div>
                     </td>
                     <td className="small">{e.ip}</td>

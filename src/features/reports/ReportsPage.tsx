@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { areas as areasApi, exportar, reports } from "../../api/endpoints";
+import { EstadoReportePill, SeveridadPill } from "../../components/Estados";
 import type { ReportStatus, Severity } from "../../api/types";
 import { useAuth } from "../auth/AuthContext";
 
@@ -147,9 +148,9 @@ export default function ReportsPage() {
                   <td>{report.category_name ?? "—"}</td>
                   <td>{report.area_name ?? "—"}</td>
                   <td>
-                    <span className={SEVERITY_CLASS[report.severity]}>{report.severity}</span>
+                    <SeveridadPill valor={report.severity} />
                   </td>
-                  <td>{STATUS_LABEL[report.status]}</td>
+                  <td><EstadoReportePill valor={report.status} /></td>
                   <td>{report.reported_by_name}</td>
                   <td>{new Date(report.created_at).toLocaleDateString("es-PE")}</td>
                   <td>

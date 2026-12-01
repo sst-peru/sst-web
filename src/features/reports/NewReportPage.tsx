@@ -171,6 +171,7 @@ export default function NewReportPage() {
 
       <form
         className="card form-card"
+        data-variante={variante.data?.variant ?? ""}
         onSubmit={(e) => {
           e.preventDefault();
           crear.mutate();
@@ -383,11 +384,6 @@ export default function NewReportPage() {
           </button>
         </div>
 
-        {variante.data && (
-          <p className="muted small">
-            Variante del experimento asignada a tu usuario: <strong>{variante.data.variant}</strong>
-          </p>
-        )}
       </form>
     </>
   );
