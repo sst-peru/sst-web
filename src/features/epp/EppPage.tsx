@@ -154,7 +154,7 @@ export default function EppPage() {
                     {d.expires_at
                       ? new Date(`${d.expires_at}T00:00:00`).toLocaleDateString("es-PE")
                       : "—"}
-                    {d.is_expired && <span className="pill pill-critical">Vencido</span>}
+                    {d.is_expired && <> <span className="pill pill-critical">Vencido</span></>}
                   </td>
                   <td>
                     {d.acknowledged ? (
@@ -169,7 +169,7 @@ export default function EppPage() {
                         Dar conformidad
                       </button>
                     ) : (
-                      <span className="muted">Pendiente</span>
+                      <span className="pill pill-mid">Pendiente</span>
                     )}
                   </td>
                 </tr>

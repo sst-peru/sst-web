@@ -5,14 +5,8 @@ import { Link, useParams } from "react-router-dom";
 import { reports, users } from "../../api/endpoints";
 import { ErrorBox, Field, Select } from "../../components/Form";
 import { FotoAmpliable } from "../../components/FotoAmpliable";
+import { EstadoReportePill, SeveridadPill } from "../../components/Estados";
 import { useAuth } from "../auth/AuthContext";
-
-const ESTADOS: Record<string, string> = {
-  ABIERTO: "Abierto",
-  EN_PROCESO: "En proceso",
-  CERRADO: "Cerrado",
-  DESCARTADO: "Descartado",
-};
 
 export default function ReportDetailPage() {
   const { id } = useParams();
@@ -86,7 +80,7 @@ export default function ReportDetailPage() {
           Reportado por {reporte.reported_by_name} el{" "}
           {new Date(reporte.created_at).toLocaleString("es-PE")}
           {reporte.synced_offline && " · llegó por sincronización offline"}
-          {reporte.form_variant && ` · formulario ${reporte.form_variant}`}
+          {canManage && reporte.form_variant && ` · formulario ${reporte.form_variant}`}
         </p>
       </header>
 
@@ -99,9 +93,9 @@ export default function ReportDetailPage() {
             <dt>Área</dt>
             <dd>{reporte.area_name ?? "—"}</dd>
             <dt>Severidad</dt>
-            <dd>{reporte.severity}</dd>
+            <dd><SeveridadPill valor={reporte.severity} /></dd>
             <dt>Estado</dt>
-            <dd>{ESTADOS[reporte.status] ?? reporte.status}</dd>
+            <dd><EstadoReportePill valor={reporte.status} /></dd>
             <dt>Responsable</dt>
             <dd>{reporte.assigned_to_name ?? "Sin asignar"}</dd>
             {reporte.contractor_name && (
@@ -176,7 +170,7 @@ export default function ReportDetailPage() {
           <ol className="timeline">
             <li>
               <strong>{reporte.reported_by_name}</strong>
-              <span className="muted small">
+              <span className="bitacora-fecha">
                 {new Date(reporte.created_at).toLocaleString("es-PE")}
               </span>
               <p>Reportó el hallazgo.</p>
@@ -184,7 +178,7 @@ export default function ReportDetailPage() {
             {reporte.actions.map((accion) => (
               <li key={accion.id}>
                 <strong>{accion.author_name}</strong>
-                <span className="muted small">
+                <span className="bitacora-fecha">
                   {new Date(accion.created_at).toLocaleString("es-PE")}
                 </span>
                 <p>{accion.note}</p>

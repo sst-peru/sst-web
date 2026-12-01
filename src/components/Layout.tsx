@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 
 import { notifications } from "../api/sprint4";
@@ -11,28 +11,61 @@ import { aplicarContraste, contrasteGuardado } from "./contraste";
  * Menú por rol. El operario ve lo que puede hacer él; el supervisor y el comité ven todo.
  * La app móvil muestra exactamente las mismas opciones para el mismo rol: eso es la paridad.
  */
-const NAV: { to: string; label: string; managerOnly?: boolean; adminOnly?: boolean; end?: boolean }[] = [
-  { to: "/", label: "menu.tablero", managerOnly: true, end: true },
-  { to: "/reportes/nuevo", label: "menu.reportar" },
-  { to: "/reportes", label: "menu.reportes", end: true },
-  { to: "/notificaciones", label: "menu.notificaciones" },
-  { to: "/accidentes", label: "menu.accidentes" },
-  { to: "/iperc", label: "menu.iperc" },
-  { to: "/inspecciones", label: "menu.inspecciones" },
-  { to: "/monitoreo-agentes", label: "menu.agentes" },
-  { to: "/epp", label: "menu.epp" },
-  { to: "/permisos", label: "menu.permisos" },
-  { to: "/contratistas", label: "menu.contratistas", managerOnly: true },
-  { to: "/comite", label: "menu.comite" },
-  { to: "/capacitacion", label: "menu.capacitacion" },
-  { to: "/mapa-riesgos", label: "menu.mapa" },
-  { to: "/documentos", label: "menu.documentos" },
-  { to: "/privacidad", label: "menu.privacidad" },
-  { to: "/experimento", label: "menu.experimento", managerOnly: true },
-  { to: "/usuarios", label: "menu.usuarios", managerOnly: true },
-  { to: "/empresa", label: "menu.empresa", managerOnly: true },
-  { to: "/auditoria", label: "menu.auditoria", managerOnly: true },
+type ItemMenu = { to: string; label: string; managerOnly?: boolean; end?: boolean };
+
+/** Menú agrupado por propósito: con veinte opciones, una lista plana no se puede recorrer. */
+const NAV: { grupo: string; items: ItemMenu[] }[] = [
+  {
+    grupo: "menu.grupo.dia",
+    items: [
+      { to: "/", label: "menu.tablero", managerOnly: true, end: true },
+      { to: "/reportes/nuevo", label: "menu.reportar" },
+      { to: "/reportes", label: "menu.reportes", end: true },
+      { to: "/notificaciones", label: "menu.notificaciones" },
+    ],
+  },
+  {
+    grupo: "menu.grupo.registros",
+    items: [
+      { to: "/accidentes", label: "menu.accidentes" },
+      { to: "/iperc", label: "menu.iperc" },
+      { to: "/inspecciones", label: "menu.inspecciones" },
+      { to: "/monitoreo-agentes", label: "menu.agentes" },
+      { to: "/epp", label: "menu.epp" },
+      { to: "/capacitacion", label: "menu.capacitacion" },
+      { to: "/mapa-riesgos", label: "menu.mapa" },
+      { to: "/documentos", label: "menu.documentos" },
+    ],
+  },
+  {
+    grupo: "menu.grupo.operacion",
+    items: [
+      { to: "/permisos", label: "menu.permisos" },
+      { to: "/contratistas", label: "menu.contratistas", managerOnly: true },
+      { to: "/comite", label: "menu.comite" },
+    ],
+  },
+  {
+    grupo: "menu.grupo.administracion",
+    items: [
+      { to: "/usuarios", label: "menu.usuarios", managerOnly: true },
+      { to: "/empresa", label: "menu.empresa", managerOnly: true },
+      { to: "/auditoria", label: "menu.auditoria", managerOnly: true },
+      { to: "/experimento", label: "menu.experimento", managerOnly: true },
+      { to: "/privacidad", label: "menu.privacidad" },
+    ],
+  },
 ];
+
+function Campana() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+    </svg>
+  );
+}
 
 export default function Layout() {
   const { user, logout, canManage } = useAuth();
@@ -43,7 +76,10 @@ export default function Layout() {
     queryFn: notifications.unreadCount,
     refetchInterval: 60_000,
   });
-  const visibles = NAV.filter((item) => !item.managerOnly || canManage);
+  const grupos = NAV.map((g) => ({
+    ...g,
+    items: g.items.filter((item) => !item.managerOnly || canManage),
+  })).filter((g) => g.items.length > 0);
   const hoy = new Intl.DateTimeFormat(idioma === "es" ? "es-PE" : idioma, {
     weekday: "long",
     day: "numeric",
@@ -64,15 +100,22 @@ export default function Layout() {
         </div>
 
         <nav aria-label={t("menu.principal")}>
-          {visibles.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.end}>
-              {t(item.label)}
-              {item.to === "/notificaciones" && avisos > 0 && (
-                <span className="nav-badge" aria-label={t("cabecera.avisos", { n: avisos })}>
-                  {avisos}
-                </span>
-              )}
-            </NavLink>
+          {grupos.map((g) => (
+            <Fragment key={g.grupo}>
+              <div className="nav-grupo" aria-hidden="true">
+                {t(g.grupo)}
+              </div>
+              {g.items.map((item) => (
+                <NavLink key={item.to} to={item.to} end={item.end}>
+                  {t(item.label)}
+                  {item.to === "/notificaciones" && avisos > 0 && (
+                    <span className="nav-badge" aria-label={t("cabecera.avisos", { n: avisos })}>
+                      {avisos}
+                    </span>
+                  )}
+                </NavLink>
+              ))}
+            </Fragment>
           ))}
         </nav>
 
@@ -97,7 +140,7 @@ export default function Layout() {
               aria-label={t("cabecera.avisos", { n: avisos })}
               title={t("cabecera.avisos", { n: avisos })}
             >
-              <span aria-hidden="true">🔔</span>
+              <Campana />
               {avisos > 0 && <span className="nav-badge">{avisos}</span>}
             </Link>
             <button

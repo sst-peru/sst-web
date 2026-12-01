@@ -6,6 +6,7 @@ import { ErrorBox, Field, Modal, Select } from "../../components/Form";
 import type { Meeting } from "../../api/types";
 import { useAuth } from "../auth/AuthContext";
 import ElectionsSection from "./ElectionsSection";
+import { fechaCorta } from "../../components/Estados";
 
 const CARGOS = [
   { value: "PRESIDENTE", label: "Presidente" },
@@ -181,7 +182,7 @@ export default function CommitteePage() {
         <div>
           <h1>Comité de SST</h1>
           <p className="muted">
-            Periodo {comite.data.period_start} a {comite.data.period_end} ·{" "}
+            Periodo del {fechaCorta(comite.data.period_start)} al {fechaCorta(comite.data.period_end)} ·{" "}
             {comite.data.member_count} miembros · quórum {comite.data.quorum_required}
           </p>
         </div>
@@ -295,7 +296,7 @@ export default function CommitteePage() {
                   <span>{ac.description}</span>
                   <span className="muted small">
                     {ac.responsible_name ?? "sin responsable"}
-                    {ac.due_date && ` · plazo ${ac.due_date}`}
+                    {ac.due_date && ` · plazo ${fechaCorta(ac.due_date)}`}
                   </span>
                   {canManage ? (
                     <select

@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { committee, exportar, metrics } from "../../api/endpoints";
 import { indicators, type Variation } from "../../api/sprint4";
+import { SEVERIDAD, SeveridadPill } from "../../components/Estados";
 import { ErrorBox } from "../../components/Form";
 
 const INDICADORES: { clave: string; etiqueta: string; sufijo?: string; formato?: (v: number | null) => string }[] = [
@@ -202,9 +203,11 @@ export default function DashboardPage() {
             </tr>
           </thead>
           <tbody>
-            {Object.entries(mttr.data?.by_severity ?? {}).map(([severity, row]) => (
+            {Object.entries(mttr.data?.by_severity ?? {})
+              .sort(([a], [b]) => (SEVERIDAD[a]?.orden ?? 9) - (SEVERIDAD[b]?.orden ?? 9))
+              .map(([severity, row]) => (
               <tr key={severity}>
-                <td>{severity}</td>
+                <td><SeveridadPill valor={severity} /></td>
                 <td>{row.closed}</td>
                 <td>{formatHours(row.mttr_hours)}</td>
               </tr>

@@ -26,9 +26,10 @@ test("reporte, asignación y cierre de un hallazgo", async ({ browser }) => {
   await operario.goto("/reportes/nuevo");
   // El formulario depende de la variante del experimento: se espera a que llegue y se usa
   // el camino que corresponda (rápido o largo).
-  const variante = operario.getByText(/Variante del experimento asignada a tu usuario/);
-  await expect(variante).toBeVisible();
-  const esLargo = (await variante.innerText()).includes("largo");
+  // La variante no se muestra al usuario (sesgaría el experimento): se lee del formulario.
+  const formulario = operario.locator("form[data-variante]:not([data-variante=''])");
+  await expect(formulario).toBeVisible();
+  const esLargo = (await formulario.getAttribute("data-variante")) === "largo";
   if (esLargo) {
     await operario.getByLabel("Tipo de reporte").selectOption("CONDICION");
     await operario.getByLabel("Área").selectOption({ label: "Obra Civil" });

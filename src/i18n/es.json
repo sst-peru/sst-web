@@ -36,5 +36,9 @@
   "login.titulo": "Iniciar sesión",
   "login.usuario": "Usuario",
   "login.clave": "Contraseña",
-  "login.entrar": "Ingresar"
+  "login.entrar": "Ingresar",
+  "menu.grupo.dia": "Día a día",
+  "menu.grupo.registros": "Registros obligatorios",
+  "menu.grupo.operacion": "Trabajo seguro y comité",
+  "menu.grupo.administracion": "Administración"
 }

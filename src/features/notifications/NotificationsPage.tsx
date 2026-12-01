@@ -2,11 +2,25 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
-import { notifications, type NotificationPreference } from "../../api/sprint4";
+import { notifications, type NotificationPreference, type TaskRun } from "../../api/sprint4";
 import { ErrorBox } from "../../components/Form";
 import { useAuth } from "../auth/AuthContext";
 
 const FECHA = new Intl.DateTimeFormat("es-PE", { dateStyle: "medium", timeStyle: "short" });
+
+const TAREAS: Record<string, string> = {
+  avisar_criticos_sin_asignar: "Hallazgos críticos sin asignar",
+  avisar_acuerdos_por_vencer: "Acuerdos del comité por vencer",
+  resumen_diario: "Resumen diario al comité",
+  purgar_fotos_vencidas: "Retención de fotografías",
+  avisar_monitoreos_vencidos: "Monitoreos de agentes vencidos",
+};
+
+/** La última ejecución de cada tarea: el historial completo repetiría las mismas filas. */
+function ultimaPorTarea(lista: TaskRun[]): TaskRun[] {
+  const vistas = new Set<string>();
+  return lista.filter((t) => !vistas.has(t.name) && vistas.add(t.name));
+}
 
 /** Avisos del usuario (EP17) y sus preferencias por canal (US105). */
 export default function NotificationsPage() {
@@ -83,7 +97,7 @@ export default function NotificationsPage() {
         <h2>Bandeja</h2>
         {lista.isLoading && <p className="muted">Cargando…</p>}
         {!lista.isLoading && !lista.data?.length && (
-          <p className="muted">No tienes notificaciones{soloNoLeidos ? " sin leer" : ""}.</p>
+          <p className="vacio">No tienes notificaciones{soloNoLeidos ? " sin leer" : ""}.</p>
         )}
         <ul className="lista-avisos">
           {lista.data?.map((n) => (
@@ -164,7 +178,7 @@ export default function NotificationsPage() {
         <section className="card">
           <h2>Tareas programadas del servidor</h2>
           <p className="muted small">
-            Últimas ejecuciones del proceso que revisa vencimientos y envía los avisos.
+            Última ejecución de cada proceso que revisa vencimientos y envía los avisos.
           </p>
           <div className="table-scroll">
             <table>
@@ -177,9 +191,9 @@ export default function NotificationsPage() {
                 </tr>
               </thead>
               <tbody>
-                {tareas.data?.slice(0, 12).map((t) => (
+                {ultimaPorTarea(tareas.data ?? []).map((t) => (
                   <tr key={t.id}>
-                    <td>{t.name.replace(/_/g, " ")}</td>
+                    <td>{TAREAS[t.name] ?? t.name.replace(/_/g, " ")}</td>
                     <td>{FECHA.format(new Date(t.started_at))}</td>
                     <td>
                       <span className={`pill ${t.status === "OK" ? "pill-low" : "pill-critical"}`}>
