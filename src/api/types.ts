@@ -270,6 +270,9 @@ export interface ExperimentResults {
     variants: string[];
     difference: number | null;
     standard_error?: number;
+    /** Grados de libertad de Welch y valor crítico t usados en el intervalo. */
+    degrees_of_freedom?: number;
+    critical_value?: number;
     confidence_level_pct?: number;
     ci_low?: number;
     ci_high?: number;

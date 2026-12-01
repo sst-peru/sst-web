@@ -40,8 +40,8 @@ export default function ExperimentPage() {
         <p className="card aviso" role="status">
           <strong>Muestra insuficiente.</strong> Alguna variante tiene menos de{" "}
           {data.min_users_per_variant} sujetos asignados. Por debajo de ese número el
-          intervalo de confianza sale tan ancho que no permite concluir, y la aproximación
-          normal que se usa para calcularlo deja de ser razonable.
+          intervalo de confianza sale tan ancho que no permite concluir, aunque la diferencia
+          parezca grande.
         </p>
       )}
 
@@ -95,9 +95,12 @@ export default function ExperimentPage() {
           <p className="small">{comparacion.reading}</p>
           {comparacion.standard_error !== undefined && (
             <p className="muted small">
-              Error estándar {comparacion.standard_error}. El intervalo se calcula sobre la
-              diferencia de medias de reportes por usuario con la aproximación normal de
-              Welch, contando como cero a los usuarios asignados que no reportaron.
+              Error estándar {comparacion.standard_error}
+              {comparacion.degrees_of_freedom !== undefined &&
+                ` · ${comparacion.degrees_of_freedom} grados de libertad · t = ${comparacion.critical_value}`}
+              . El intervalo se calcula con la prueba t de Welch sobre la diferencia de medias de
+              reportes por usuario. Solo cuentan los operarios activos, y los que no reportaron
+              cuentan como cero.
             </p>
           )}
         </section>
