@@ -86,20 +86,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.01e
 }
 
 /* Barra superior institucional */
-.topbar {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  padding: 0 32px;
-  height: 52px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
 
-.topbar .company { font-weight: 600; font-size: 13px; }
-.topbar .company span { color: var(--muted); font-weight: 400; }
-.topbar .meta { color: var(--muted); font-size: 12px; text-transform: capitalize; }
 
 .page { padding: 26px 32px 40px; max-width: 1320px; width: 100%; }
 
@@ -860,7 +847,6 @@ hr { border: none; border-top: 1px solid var(--gray-100); margin: 18px 0; }
 @media (max-width: 980px) {
   .app-shell { flex-direction: column; }
   .content { margin-left: 0; }
-  .topbar { padding: 0 16px; height: auto; min-height: 52px; flex-wrap: wrap; }
   .page { padding: 18px 16px 32px; }
   .page-foot { padding: 12px 16px; }
   .detail-grid, .form-grid { grid-template-columns: 1fr; }
@@ -1042,16 +1028,6 @@ textarea:focus-visible,
 }
 .page:focus { outline: none; }
 
-.topbar-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.topbar-bell {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  font-size: 18px;
-  padding: 2px 6px;
-  text-decoration: none;
-}
-.topbar-bell:hover { text-decoration: none; }
 .compacto { padding: 5px 10px; font-size: 12px; width: auto; }
 select.compacto { min-width: 0; }
 
@@ -1068,7 +1044,6 @@ select.compacto { min-width: 0; }
   line-height: 16px;
   text-align: center;
 }
-.topbar-bell .nav-badge { margin-left: -4px; position: relative; top: -8px; }
 
 label.check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
 label.check input { width: auto; }
@@ -1138,16 +1113,6 @@ html.alto-contraste a { text-decoration: underline; }
 /* --------------------------------------------------------------------------
    Revisión visual (diciembre 2026)
    -------------------------------------------------------------------------- */
-
-/* Fecha de la barra superior: solo la inicial en mayúscula. */
-.topbar .meta { text-transform: none; }
-.topbar .meta::first-letter { text-transform: uppercase; }
-
-/* Campana como icono, no emoji. */
-.topbar-bell { color: var(--navy-700); padding: 4px; border-radius: var(--radius); }
-.topbar-bell:hover { background: var(--blue-050); }
-.topbar-bell svg { display: block; }
-.topbar-bell .nav-badge { position: absolute; top: -4px; right: -8px; margin: 0; }
 
 /* Selectores compactos: el texto no debe quedar bajo la flecha. */
 select.compacto { padding: 5px 28px 5px 10px; background-position: right 9px center; }

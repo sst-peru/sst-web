@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 
 import { notifications } from "../api/sprint4";
@@ -12,17 +12,33 @@ import { IconoMenu } from "./IconosMenu";
  * Menú por rol. El operario ve lo que puede hacer él; el supervisor y el comité ven todo.
  * La app móvil muestra exactamente las mismas opciones para el mismo rol: eso es la paridad.
  */
-type ItemMenu = { to: string; icon: string; label: string; managerOnly?: boolean; end?: boolean };
+type ItemMenu = {
+  to: string;
+  icon: string;
+  label: string;
+  managerOnly?: boolean;
+  end?: boolean;
+};
 
 /** Menú agrupado por propósito: con veinte opciones, una lista plana no se puede recorrer. */
 const NAV: { grupo: string; items: ItemMenu[] }[] = [
   {
     grupo: "menu.grupo.dia",
     items: [
-      { to: "/", icon: "tablero", label: "menu.tablero", managerOnly: true, end: true },
+      {
+        to: "/",
+        icon: "tablero",
+        label: "menu.tablero",
+        managerOnly: true,
+        end: true,
+      },
       { to: "/reportes/nuevo", icon: "reportar", label: "menu.reportar" },
       { to: "/reportes", icon: "reportes", label: "menu.reportes", end: true },
-      { to: "/notificaciones", icon: "notificaciones", label: "menu.notificaciones" },
+      {
+        to: "/notificaciones",
+        icon: "notificaciones",
+        label: "menu.notificaciones",
+      },
     ],
   },
   {
@@ -42,17 +58,42 @@ const NAV: { grupo: string; items: ItemMenu[] }[] = [
     grupo: "menu.grupo.operacion",
     items: [
       { to: "/permisos", icon: "permisos", label: "menu.permisos" },
-      { to: "/contratistas", icon: "contratistas", label: "menu.contratistas", managerOnly: true },
+      {
+        to: "/contratistas",
+        icon: "contratistas",
+        label: "menu.contratistas",
+        managerOnly: true,
+      },
       { to: "/comite", icon: "comite", label: "menu.comite" },
     ],
   },
   {
     grupo: "menu.grupo.administracion",
     items: [
-      { to: "/usuarios", icon: "usuarios", label: "menu.usuarios", managerOnly: true },
-      { to: "/empresa", icon: "empresa", label: "menu.empresa", managerOnly: true },
-      { to: "/auditoria", icon: "auditoria", label: "menu.auditoria", managerOnly: true },
-      { to: "/experimento", icon: "experimento", label: "menu.experimento", managerOnly: true },
+      {
+        to: "/usuarios",
+        icon: "usuarios",
+        label: "menu.usuarios",
+        managerOnly: true,
+      },
+      {
+        to: "/empresa",
+        icon: "empresa",
+        label: "menu.empresa",
+        managerOnly: true,
+      },
+      {
+        to: "/auditoria",
+        icon: "auditoria",
+        label: "menu.auditoria",
+        managerOnly: true,
+      },
+      {
+        to: "/experimento",
+        icon: "experimento",
+        label: "menu.experimento",
+        managerOnly: true,
+      },
       { to: "/privacidad", icon: "privacidad", label: "menu.privacidad" },
     ],
   },
@@ -88,11 +129,22 @@ export default function Layout() {
     year: "numeric",
   });
   const avisos = noLeidas.data ?? 0;
+  const hoyCorto = new Intl.DateTimeFormat(idioma === "es" ? "es-PE" : idioma, {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
+
+  // El contenido tiene su propio desplazamiento: al cambiar de página vuelve al inicio.
+  const zonaContenido = useRef<HTMLDivElement>(null);
 
   // En pantallas pequeñas el menú es un panel que se abre con el botón de la barra superior.
   const [menuAbierto, setMenuAbierto] = useState(false);
   const { pathname } = useLocation();
-  useEffect(() => setMenuAbierto(false), [pathname]);
+  useEffect(() => {
+    setMenuAbierto(false);
+    zonaContenido.current?.scrollTo({ top: 0 });
+  }, [pathname]);
   // La opción activa queda siempre a la vista, aunque esté al final del menú.
   useEffect(() => {
     document.querySelector(".sidebar-link.active")?.scrollIntoView({ block: "nearest" });
@@ -180,61 +232,78 @@ export default function Layout() {
           >
             <IconoMenu nombre="menu" tamano={20} />
           </button>
-          <div className="company">
-            {user?.company_name ?? "—"} <span>· {t("cabecera.unidad")}</span>
+          <div className="topbar-empresa">
+            <strong>{user?.company_name ?? "—"}</strong>
+            <span>{t("cabecera.unidad")}</span>
           </div>
-          <div className="topbar-tools">
-            <Link
-              to="/notificaciones"
-              className="topbar-bell"
-              aria-label={t("cabecera.avisos", { n: avisos })}
-              title={t("cabecera.avisos", { n: avisos })}
-            >
-              <IconoMenu nombre="notificaciones" tamano={20} />
-              {avisos > 0 && <span className="nav-badge">{avisos}</span>}
-            </Link>
+          <div className="topbar-herramientas">
+            <span className="topbar-fecha">
+              <IconoMenu nombre="calendario" tamano={16} />
+              <span className="fecha-larga">{hoy.format(new Date())}</span>
+              <span className="fecha-corta" aria-hidden="true">
+                {hoyCorto.format(new Date())}
+              </span>
+            </span>
+            <span className="topbar-separador" aria-hidden="true" />
             <button
               type="button"
-              className="secondary compacto"
+              className="topbar-boton"
               aria-pressed={contraste}
+              title={t("accesibilidad.contraste")}
+              aria-label={t("accesibilidad.contraste")}
               onClick={() => {
                 aplicarContraste(!contraste);
                 setContraste(!contraste);
               }}
             >
-              {t("accesibilidad.contraste")}
+              <IconoMenu nombre="contraste" tamano={16} />
+              <span className="texto-opcional">{t("accesibilidad.contraste")}</span>
             </button>
             {Object.keys(IDIOMAS).length > 1 && (
-              <label className="sr-only" htmlFor="selector-idioma">
-                {t("accesibilidad.idioma")}
-              </label>
+              <>
+                <label className="sr-only" htmlFor="selector-idioma">
+                  {t("accesibilidad.idioma")}
+                </label>
+                <select
+                  id="selector-idioma"
+                  className="topbar-idioma"
+                  value={idioma}
+                  onChange={(e) => setIdioma(e.target.value)}
+                >
+                  {Object.entries(IDIOMAS).map(([codigo, textos]) => (
+                    <option key={codigo} value={codigo}>
+                      {textos["idioma.nombre"] ?? codigo}
+                    </option>
+                  ))}
+                </select>
+              </>
             )}
-            {Object.keys(IDIOMAS).length > 1 && (
-              <select
-                id="selector-idioma"
-                className="compacto"
-                value={idioma}
-                onChange={(e) => setIdioma(e.target.value)}
-              >
-                {Object.entries(IDIOMAS).map(([codigo, textos]) => (
-                  <option key={codigo} value={codigo}>
-                    {textos["idioma.nombre"] ?? codigo}
-                  </option>
-                ))}
-              </select>
-            )}
-            <span className="meta">{hoy.format(new Date())}</span>
+            <Link
+              to="/notificaciones"
+              className="topbar-campana"
+              aria-label={t("cabecera.avisos", { n: avisos })}
+              title={t("cabecera.avisos", { n: avisos })}
+            >
+              <IconoMenu nombre="notificaciones" tamano={20} />
+              {avisos > 0 && (
+                <span className="nav-badge" aria-hidden="true">
+                  {avisos > 99 ? "99+" : avisos}
+                </span>
+              )}
+            </Link>
           </div>
         </header>
 
-        <div className="page" id="contenido" tabIndex={-1}>
-          <Outlet />
-        </div>
+        <div className="content-scroll" ref={zonaContenido}>
+          <div className="page" id="contenido" tabIndex={-1}>
+            <Outlet />
+          </div>
 
-        <footer className="page-foot">
-          <span>{t("pie.ley")}</span>
-          <span>{user?.company_name ?? ""}</span>
-        </footer>
+          <footer className="page-foot">
+            <span>{t("pie.ley")}</span>
+            <span>{user?.company_name ?? ""}</span>
+          </footer>
+        </div>
       </main>
     </div>
   );
