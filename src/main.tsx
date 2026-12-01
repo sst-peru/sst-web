@@ -10,6 +10,7 @@ import { aplicarContraste, contrasteGuardado } from "./components/contraste";
 import { AuthProvider } from "./features/auth/AuthContext";
 import { I18nProvider } from "./i18n";
 import "./styles/global.css";
+import "./styles/sidebar.css";
 
 instalarReporteDeErrores();
 aplicarContraste(contrasteGuardado());
