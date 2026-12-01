@@ -11,6 +11,8 @@ import { AuthProvider } from "./features/auth/AuthContext";
 import { I18nProvider } from "./i18n";
 import "./styles/global.css";
 import "./styles/sidebar.css";
+import "./styles/layout.css";
+import "./styles/tablero.css";
 
 instalarReporteDeErrores();
 aplicarContraste(contrasteGuardado());

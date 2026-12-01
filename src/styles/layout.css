@@ -1,0 +1,262 @@
+/* --------------------------------------------------------------------------
+   Estructura de la pantalla: barra superior fija y contenido con desplazamiento propio
+
+   La ventana no se desplaza. La columna principal ocupa el alto de la ventana: arriba la
+   barra superior (siempre visible) y debajo un contenedor que es lo único que se desplaza,
+   con el contenido de la página y el pie institucional al final. Así hay una sola barra de
+   desplazamiento por zona (menú lateral y contenido) y nada queda tapado.
+   -------------------------------------------------------------------------- */
+
+html,
+body {
+  height: 100%;
+}
+
+/* Dentro del sistema la ventana nunca se desplaza: solo el menú y el contenido. Las pantallas
+   de acceso y registro, que no usan este layout, conservan su desplazamiento normal. */
+html:has(.app-shell),
+body:has(.app-shell) {
+  overflow: hidden;
+}
+
+/* position: relative contiene los elementos absolutos (p. ej. textos solo para lectores de
+   pantalla) para que no estiren la ventana. */
+.app-shell {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.content {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.content-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gray-300) transparent;
+}
+.content-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+.content-scroll::-webkit-scrollbar-thumb {
+  background: var(--gray-300);
+  border-radius: 8px;
+}
+.content-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.content-scroll > .page {
+  flex: 1 0 auto;
+}
+.content-scroll > .page-foot {
+  flex-shrink: 0;
+  margin-top: 0;
+}
+
+/* ---- Barra superior ---- */
+.topbar {
+  flex-shrink: 0;
+  position: relative;
+  z-index: 30;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 28px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 3px rgba(12, 29, 51, 0.05);
+}
+
+.topbar-empresa {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.topbar-empresa strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--navy-900);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-empresa span {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-herramientas {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.topbar-separador {
+  width: 1px;
+  height: 26px;
+  margin: 0 6px;
+  background: var(--border);
+}
+
+.topbar-fecha {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--gray-700);
+  white-space: nowrap;
+}
+.topbar-fecha svg {
+  color: var(--gray-500);
+}
+.topbar-fecha span::first-letter {
+  text-transform: uppercase;
+}
+.topbar-fecha .fecha-corta {
+  display: none;
+}
+
+/* Botones de la barra: misma altura y estilo discreto. */
+.topbar-boton {
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--navy-700);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+.topbar-boton:hover {
+  background: var(--blue-050);
+  border-color: #c9d6e4;
+  text-decoration: none;
+}
+.topbar-boton[aria-pressed="true"] {
+  background: var(--navy-700);
+  border-color: var(--navy-700);
+  color: #ffffff;
+}
+
+select.topbar-idioma {
+  height: 34px;
+  width: auto;
+  min-width: 0;
+  padding: 0 28px 0 11px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  background-position: right 9px center;
+}
+
+.topbar-campana {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--navy-700);
+  transition: background-color 0.15s ease;
+}
+.topbar-campana:hover {
+  background: var(--blue-050);
+}
+.topbar-campana .nav-badge {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  margin: 0;
+  min-width: 17px;
+  padding: 0 5px;
+  font-size: 10.5px;
+  line-height: 17px;
+  border: 2px solid var(--surface);
+}
+
+@media (max-width: 1180px) {
+  .topbar-boton .texto-opcional {
+    display: none;
+  }
+}
+
+@media (max-width: 980px) {
+  .app-shell {
+    flex-direction: row;
+  }
+  .topbar {
+    padding: 0 12px 0 10px;
+    gap: 10px;
+    height: 56px;
+  }
+  .topbar-fecha .fecha-larga {
+    display: none;
+  }
+  .topbar-fecha .fecha-corta {
+    display: inline;
+  }
+  .topbar-separador {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .topbar-fecha {
+    display: none;
+  }
+  .topbar-empresa span {
+    display: none;
+  }
+  .topbar-herramientas {
+    gap: 4px;
+  }
+  select.topbar-idioma {
+    padding-right: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topbar-boton,
+  .topbar-campana {
+    transition: none;
+  }
+}
+
+html.alto-contraste .topbar {
+  border-bottom: 2px solid #000000;
+  box-shadow: none;
+}
+html.alto-contraste .topbar-empresa span,
+html.alto-contraste .topbar-fecha {
+  color: #000000;
+}

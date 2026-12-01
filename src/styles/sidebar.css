@@ -284,9 +284,3 @@ html.alto-contraste .sidebar-link.active::before { background: #f2a516; }
   mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
   padding-bottom: 22px;
 }
-
-@media (max-width: 980px) {
-  /* Botón de menú en la misma fila que el nombre de la empresa. */
-  .topbar { align-items: center; column-gap: 10px; }
-  .topbar .company { flex: 1 1 calc(100% - 56px); min-width: 0; }
-}

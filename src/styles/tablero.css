@@ -1,0 +1,251 @@
+/* --------------------------------------------------------------------------
+   Tablero: tarjetas de indicadores y gráfico de MTTR
+   -------------------------------------------------------------------------- */
+
+:root {
+  --estado-positivo: #1f6b47;
+  --estado-positivo-fondo: #eaf5ef;
+  --estado-pendiente: #8a6100;
+  --estado-pendiente-fondo: #fbf4e2;
+  --estado-critico: #a02a2a;
+  --estado-critico-fondo: #fbeceb;
+  --grafico-critica: #b23b3b;
+  --grafico-alta: #c47a2c;
+  --grafico-media: #b89a3e;
+  --grafico-baja: #3f8a62;
+}
+
+.indicadores {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 16px;
+  grid-auto-rows: 1fr;
+}
+.indicadores-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.indicadores-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 20px;
+}
+
+.indicador {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 16px 18px;
+  border-top: 3px solid var(--navy-700);
+  min-width: 0;
+}
+.indicador-positivo {
+  border-top-color: var(--estado-positivo);
+}
+.indicador-pendiente {
+  border-top-color: #c9a227;
+}
+.indicador-critico {
+  border-top-color: var(--estado-critico);
+}
+
+.indicador-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+}
+
+.indicador-icono {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--blue-050);
+  color: var(--navy-700);
+}
+.indicador-positivo .indicador-icono {
+  background: var(--estado-positivo-fondo);
+  color: var(--estado-positivo);
+}
+.indicador-pendiente .indicador-icono {
+  background: var(--estado-pendiente-fondo);
+  color: var(--estado-pendiente);
+}
+.indicador-critico .indicador-icono {
+  background: var(--estado-critico-fondo);
+  color: var(--estado-critico);
+}
+
+.indicador-etiqueta {
+  color: var(--gray-500);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  line-height: 1.3;
+}
+
+.indicador-valor {
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--navy-900);
+  line-height: 1.1;
+  margin-top: 4px;
+}
+.indicador-critico .indicador-valor {
+  color: var(--estado-critico);
+}
+
+.indicador-detalle {
+  color: var(--gray-500);
+  font-size: 12.5px;
+}
+
+.indicador-estado {
+  margin-top: auto;
+  padding-top: 8px;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.indicador-estado .punto {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  margin-top: 0.3em;
+  border-radius: 50%;
+  background: currentColor;
+}
+.indicador-positivo .indicador-estado {
+  color: var(--estado-positivo);
+}
+.indicador-pendiente .indicador-estado {
+  color: var(--estado-pendiente);
+}
+.indicador-critico .indicador-estado {
+  color: var(--estado-critico);
+}
+
+/* ---- MTTR por severidad: gráfico y tabla ---- */
+.mttr-contenido {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.mttr-tabla table {
+  margin: 0;
+}
+
+.grafico-mttr {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.grafico-fila {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 9.5rem;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+.grafico-etiqueta {
+  font-weight: 600;
+  color: var(--gray-700);
+}
+.grafico-pista {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--gray-100);
+  overflow: hidden;
+}
+.grafico-barra {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.4s ease;
+}
+.grafico-valor {
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--navy-900);
+}
+.grafico-valor .muted {
+  font-weight: 400;
+}
+.grafico-mttr figcaption {
+  margin-top: 4px;
+}
+
+@media (max-width: 1180px) {
+  .indicadores-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mttr-contenido {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .indicadores-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* La tarjeta que queda sola en su fila ocupa todo el ancho. */
+  .indicadores-3 > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .indicadores {
+    gap: 10px;
+  }
+  .indicador {
+    padding: 12px;
+  }
+  .indicador-valor {
+    font-size: 24px;
+  }
+  .indicador-etiqueta {
+    font-size: 10px;
+  }
+  .indicador-cabecera {
+    gap: 8px;
+  }
+  .indicador-icono {
+    width: 28px;
+    height: 28px;
+  }
+  .grafico-fila {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+  .grafico-valor {
+    grid-column: 2;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grafico-barra {
+    transition: none;
+  }
+}
+
+html.alto-contraste .indicador {
+  border-top-width: 4px;
+}
+html.alto-contraste .indicador-etiqueta,
+html.alto-contraste .indicador-detalle {
+  color: #000000;
+}
+html.alto-contraste .grafico-pista {
+  background: #ffffff;
+  border: 1px solid #000000;
+}
