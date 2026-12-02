@@ -80,7 +80,7 @@ La web es un sitio estático: `npm run build` genera `dist/` y cualquier hosting
 sirve. La URL del API se fija **al compilar** con `VITE_API_URL`, por ejemplo
 `https://mi-api.azurewebsites.net/api/v1`.
 
-- **Azure Static Web Apps:** `staticwebapp.config.json` redirige cualquier ruta a `index.html`
+- **Azure Static Web Apps:** `public/staticwebapp.config.json` (Vite lo copia a `dist/`) redirige cualquier ruta a `index.html`
   para que recargar `/reportes` no dé 404. En el asistente del portal: ubicación de la app `/`,
   ubicación de salida `dist`, y `VITE_API_URL` como variable del paso de compilación del workflow.
 - **Docker:** el `Dockerfile` compila con `--build-arg VITE_API_URL=...` y sirve con nginx.
